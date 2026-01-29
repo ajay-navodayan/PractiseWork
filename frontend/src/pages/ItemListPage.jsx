@@ -1,0 +1,110 @@
+// ItemListPage - PRIMARY SCREEN: Browse Items
+// Items visible immediately above the fold
+
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useItems } from '../hooks/useItems';
+import { useCategories } from '../hooks/useCategories';
+import ItemGrid from '../components/items/ItemGrid';
+import CategoryFilter from '../components/categories/CategoryFilter';
+import { ITEM_STATUS } from '../constants/status';
+import './ItemListPage.css';
+
+function ItemListPage({ currentUser }) {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [selectedCategory, setSelectedCategory] = useState(
+        searchParams.get('category') ? parseInt(searchParams.get('category')) : null
+    );
+    const [statusFilter, setStatusFilter] = useState(null);
+
+    const filters = {
+        ...(selectedCategory && { category_id: selectedCategory }),
+        ...(statusFilter && { status: statusFilter })
+    };
+
+    const { items, loading, error, refetch } = useItems(filters);
+    const { categories, loading: categoriesLoading } = useCategories();
+
+    const handleCategoryChange = (categoryId) => {
+        setSelectedCategory(categoryId);
+        if (categoryId) {
+            setSearchParams({ category: categoryId });
+        } else {
+            setSearchParams({});
+        }
+    };
+
+    useEffect(() => {
+        refetch();
+    }, [selectedCategory, statusFilter]);
+
+    // Count by status for quick reference
+    const availableCount = items.filter(i => i.status === ITEM_STATUS.AVAILABLE).length;
+    const reservedCount = items.filter(i => i.status === ITEM_STATUS.RESERVED).length;
+
+    return (
+        <div className="item-list-page">
+            <header className="page-header">
+                <h1 className="page-title">Browse Items</h1>
+                {!loading && items.length > 0 && (
+                    <div className="status-summary">
+                        <span className="summary-item summary-available">{availableCount} available</span>
+                        <span className="summary-item summary-reserved">{reservedCount} reserved</span>
+                    </div>
+                )}
+            </header>
+
+            <div className="filters-bar">
+                <div className="filter-group">
+                    <span className="filter-label">Category:</span>
+                    <CategoryFilter
+                        categories={categories}
+                        selectedCategory={selectedCategory}
+                        onCategoryChange={handleCategoryChange}
+                        loading={categoriesLoading}
+                    />
+                </div>
+
+                <div className="filter-group">
+                    <span className="filter-label">Status:</span>
+                    <div className="status-filters">
+                        <button
+                            className={`filter-btn ${!statusFilter ? 'active' : ''}`}
+                            onClick={() => setStatusFilter(null)}
+                        >
+                            All
+                        </button>
+                        <button
+                            className={`filter-btn ${statusFilter === ITEM_STATUS.AVAILABLE ? 'active' : ''}`}
+                            onClick={() => setStatusFilter(ITEM_STATUS.AVAILABLE)}
+                        >
+                            Available
+                        </button>
+                        <button
+                            className={`filter-btn ${statusFilter === ITEM_STATUS.RESERVED ? 'active' : ''}`}
+                            onClick={() => setStatusFilter(ITEM_STATUS.RESERVED)}
+                        >
+                            Reserved
+                        </button>
+                        <button
+                            className={`filter-btn ${statusFilter === ITEM_STATUS.SOLD ? 'active' : ''}`}
+                            onClick={() => setStatusFilter(ITEM_STATUS.SOLD)}
+                        >
+                            Sold
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <ItemGrid
+                items={items}
+                loading={loading}
+                error={error}
+                emptyMessage="No items found"
+                currentUser={currentUser}
+            />
+        </div>
+    );
+}
+
+export default ItemListPage;

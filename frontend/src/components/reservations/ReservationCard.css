@@ -1,0 +1,42 @@
+.reservation-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.reservation-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.reservation-id {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+}
+
+.reservation-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.reservation-item-link {
+    font-weight: 500;
+    color: var(--accent);
+}
+
+.reservation-item-link:hover {
+    text-decoration: underline;
+}
+
+.reservation-card-actions {
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+}

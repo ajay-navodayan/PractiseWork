@@ -1,0 +1,31 @@
+.status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    border: 1px solid;
+}
+
+/* Available - Green, clearly actionable */
+.status-badge-available {
+    background: var(--status-available-bg);
+    color: var(--status-available-text);
+    border-color: var(--status-available-border);
+}
+
+/* Reserved - Yellow/Amber, indicates pending state */
+.status-badge-reserved {
+    background: var(--status-reserved-bg);
+    color: var(--status-reserved-text);
+    border-color: var(--status-reserved-border);
+}
+
+/* Sold - Gray, terminal state, non-actionable */
+.status-badge-sold {
+    background: var(--status-sold-bg);
+    color: var(--status-sold-text);
+    border-color: var(--status-sold-border);
+}
